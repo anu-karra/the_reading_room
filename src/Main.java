@@ -1,3 +1,4 @@
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -15,7 +16,7 @@ public class Main {
         boolean running = true;
         while (running) {
             printMenu();
-            int choice = readInt(scanner, "Choose an option (1-5): ");
+            int choice = readInt(scanner, "Choose an option (1-6): ");
 
             switch (choice) {
                 case 1:
@@ -31,11 +32,14 @@ public class Main {
                     handleRemoveBook(scanner, shelf, storage);
                     break;
                 case 5:
+                    handleSearchBooks(scanner, shelf);
+                    break;
+                case 6:
                     running = false;
                     System.out.println("Goodbye! Happy reading.");
                     break;
                 default:
-                    System.out.println("Invalid option. Please enter a number between 1 and 5.");
+                    System.out.println("Invalid option. Please enter a number between 1 and 6.");
             }
         }
 
@@ -48,7 +52,8 @@ public class Main {
         System.out.println("2. View bookshelf");
         System.out.println("3. Update current page");
         System.out.println("4. Remove a book");
-        System.out.println("5. Exit");
+        System.out.println("5. Search bookshelf");
+        System.out.println("6. Exit");
     }
 
     private static void handleAddBook(Scanner scanner, Bookshelf shelf, StorageManager storage) {
@@ -104,6 +109,25 @@ public class Main {
         }
     }
 
+    private static void handleSearchBooks(Scanner scanner, Bookshelf shelf) {
+        if (shelf.isEmpty()) {
+            System.out.println("Your bookshelf is empty. Add a book first.");
+            return;
+        }
+        String keyword = readNonEmptyString(scanner, "Enter title or author keyword to search: ");
+        List<Book> matches = shelf.searchBooks(keyword);
+
+        if (matches.isEmpty()) {
+            System.out.println("No books matched \"" + keyword + "\".");
+        } else {
+            System.out.println("\n--- Search Results (" + matches.size() + ") ---");
+            for (int i = 0; i < matches.size(); i++) {
+                System.out.println((i + 1) + ". " + matches.get(i));
+            }
+        }
+    }
+
+    // Consume full line via nextLine() to avoid Scanner newline buffer bugs
     private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);

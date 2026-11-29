@@ -39,6 +39,18 @@ public class Bookshelf {
         return books.remove(index);
     }
 
+    public List<Book> searchBooks(String keyword) {
+        List<Book> matches = new ArrayList<>();
+        String query = keyword.toLowerCase();
+        for (Book b : books) {
+            if (b.getTitle().toLowerCase().contains(query) ||
+                b.getAuthor().toLowerCase().contains(query)) {
+                matches.add(b);
+            }
+        }
+        return matches;
+    }
+
     public void displayBooks() {
         if (books.isEmpty()) {
             System.out.println("Your bookshelf is currently empty.");
