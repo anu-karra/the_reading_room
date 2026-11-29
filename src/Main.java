@@ -1,6 +1,11 @@
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * Entry point for The Reading Room CLI application.
+ * Coordinates user menu navigation, input validation, bookshelf operations,
+ * and automatic JSON persistence.
+ */
 public class Main {
     private static final String DATA_FILE = "books.json";
 
@@ -56,6 +61,9 @@ public class Main {
         System.out.println("6. Exit");
     }
 
+    /**
+     * Prompts for new book details, adds the book to the shelf, and saves immediately.
+     */
     private static void handleAddBook(Scanner scanner, Bookshelf shelf, StorageManager storage) {
         String title = readNonEmptyString(scanner, "Enter book title: ");
         String author = readNonEmptyString(scanner, "Enter author: ");
@@ -68,6 +76,10 @@ public class Main {
         System.out.println("Added: " + book);
     }
 
+    /**
+     * Displays current books, validates the user's 1-based selection, updates page progress,
+     * and persists the updated state to disk.
+     */
     private static void handleUpdatePage(Scanner scanner, Bookshelf shelf, StorageManager storage) {
         if (shelf.isEmpty()) {
             System.out.println("Your bookshelf is empty. Add a book first.");
@@ -92,6 +104,9 @@ public class Main {
         System.out.println("Updated: " + selected);
     }
 
+    /**
+     * Prompts for a book number to delete and saves the updated collection if found.
+     */
     private static void handleRemoveBook(Scanner scanner, Bookshelf shelf, StorageManager storage) {
         if (shelf.isEmpty()) {
             System.out.println("Your bookshelf is empty. Nothing to remove.");
@@ -109,6 +124,9 @@ public class Main {
         }
     }
 
+    /**
+     * Queries the bookshelf by title or author keyword and prints matching books.
+     */
     private static void handleSearchBooks(Scanner scanner, Bookshelf shelf) {
         if (shelf.isEmpty()) {
             System.out.println("Your bookshelf is empty. Add a book first.");
