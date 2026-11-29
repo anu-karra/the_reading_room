@@ -58,8 +58,8 @@ Added: "Dune" by Frank Herbert [Currently Reading - 50% (200/400 pages, About ha
 
 ## Demo
 
-- [Video Walkthrough]((https://drive.google.com/file/d/18PuvYvrmDXlvuH34DDT3LPYZ6pAMcBJh/view?usp=sharing))
-
+- [Video Walkthrough](https://drive.google.com/file/d/18PuvYvrmDXlvuH34DDT3LPYZ6pAMcBJh/view?usp=sharing)
+- 
 ## Roadmap
 
 ### MVP Features (Completed)
