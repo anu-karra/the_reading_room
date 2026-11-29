@@ -1,5 +1,9 @@
 import java.time.LocalDate;
 
+/**
+ * Represents a single book on the user's digital bookshelf, tracking page progress,
+ * milestone labels, and shelf status.
+ */
 public class Book {
     private String title;
     private String author;
@@ -8,6 +12,14 @@ public class Book {
     private String status;
     private String dateAdded;
 
+    /**
+     * Creates a new Book entry and initializes its reading status based on starting page progress.
+     *
+     * @param title       the title of the book
+     * @param author      the author of the book
+     * @param totalPages  total page count (enforced to a minimum of 1 to prevent division by zero)
+     * @param currentPage starting page number (automatically clamped between 0 and totalPages)
+     */
     public Book(String title, String author, int totalPages, int currentPage) {
         this.title = title;
         this.author = author;
@@ -40,16 +52,27 @@ public class Book {
         return dateAdded;
     }
 
+    /**
+     * Updates the current page count and automatically syncs the book's shelf status.
+     *
+     * @param currentPage the new page number, clamped to [0, totalPages]
+     */
     public void setCurrentPage(int currentPage) {
         // Clamp page number so it never drops below 0 or exceeds totalPages
         this.currentPage = Math.max(0, Math.min(currentPage, this.totalPages));
         syncStatusFromPages();
     }
 
+    /**
+     * Calculates completion percentage rounded to the nearest whole number.
+     */
     public int getProgressPercent() {
         return (int) Math.round((currentPage * 100.0) / totalPages);
     }
 
+    /**
+     * Returns a milestone label based on the user's current completion percentage.
+     */
     public String getProgressLabel() {
         if (currentPage == 0) {
             return "Not started";
@@ -71,7 +94,10 @@ public class Book {
         }
     }
 
-    // Automatically keeps the broad shelf status aligned with the user's page progress
+    /**
+     * Keeps the broad shelf category ("Want to Read", "Currently Reading", "Finished")
+     * derived directly from page counts so status never falls out of sync.
+     */
     private void syncStatusFromPages() {
         if (currentPage == 0) {
             this.status = "Want to Read";
