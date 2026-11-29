@@ -24,11 +24,11 @@ public class Bookshelf {
         return books.isEmpty();
     }
 
-    public boolean updateStatus(int index, String newStatus) {
+    public boolean updatePage(int index, int newPage) {
         if (index < 0 || index >= books.size()) {
             return false;
         }
-        books.get(index).setStatus(newStatus);
+        books.get(index).setCurrentPage(newPage);
         return true;
     }
 
