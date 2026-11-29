@@ -11,15 +11,27 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Handles reading and writing the user's bookshelf to a local JSON file using Gson.
+ */
 public class StorageManager {
     private final Path filePath;
     private final Gson gson;
 
+    /**
+     * Initializes a StorageManager targeting the given file path with formatted JSON output.
+     *
+     * @param filename path to the local JSON storage file
+     */
     public StorageManager(String filename) {
         this.filePath = Paths.get(filename);
         this.gson = new GsonBuilder().setPrettyPrinting().create();
     }
 
+    /**
+     * Loads saved books from disk. Safely returns an empty list if the file is missing,
+     * empty, or contains malformed JSON so the app never crashes on startup.
+     */
     public List<Book> loadBooks() {
         if (!Files.exists(filePath)) {
             return new ArrayList<>();
@@ -38,6 +50,9 @@ public class StorageManager {
         }
     }
 
+    /**
+     * Serializes the current book list to JSON and writes it to disk.
+     */
     public void saveBooks(List<Book> books) {
         try {
             String json = gson.toJson(books);
