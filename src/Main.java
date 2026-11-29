@@ -1,11 +1,16 @@
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
-        Bookshelf shelf = new Bookshelf();
-        Scanner scanner = new Scanner(System.in);
+    private static final String DATA_FILE = "books.json";
 
+    public static void main(String[] args) {
+        StorageManager storage = new StorageManager(DATA_FILE);
+        Bookshelf shelf = new Bookshelf();
+        shelf.setBooks(storage.loadBooks());
+
+        Scanner scanner = new Scanner(System.in);
         System.out.println("=== Welcome to The Reading Room ===");
+        System.out.println("Loaded " + shelf.getBooks().size() + " book(s) from " + DATA_FILE + ".");
 
         boolean running = true;
         while (running) {
@@ -14,16 +19,16 @@ public class Main {
 
             switch (choice) {
                 case 1:
-                    handleAddBook(scanner, shelf);
+                    handleAddBook(scanner, shelf, storage);
                     break;
                 case 2:
                     shelf.displayBooks();
                     break;
                 case 3:
-                    handleUpdatePage(scanner, shelf);
+                    handleUpdatePage(scanner, shelf, storage);
                     break;
                 case 4:
-                    handleRemoveBook(scanner, shelf);
+                    handleRemoveBook(scanner, shelf, storage);
                     break;
                 case 5:
                     running = false;
@@ -46,7 +51,7 @@ public class Main {
         System.out.println("5. Exit");
     }
 
-    private static void handleAddBook(Scanner scanner, Bookshelf shelf) {
+    private static void handleAddBook(Scanner scanner, Bookshelf shelf, StorageManager storage) {
         String title = readNonEmptyString(scanner, "Enter book title: ");
         String author = readNonEmptyString(scanner, "Enter author: ");
         int totalPages = readPositiveInt(scanner, "Enter total pages: ");
@@ -54,10 +59,11 @@ public class Main {
 
         Book book = new Book(title, author, totalPages, currentPage);
         shelf.addBook(book);
+        storage.saveBooks(shelf.getBooks());
         System.out.println("Added: " + book);
     }
 
-    private static void handleUpdatePage(Scanner scanner, Bookshelf shelf) {
+    private static void handleUpdatePage(Scanner scanner, Bookshelf shelf, StorageManager storage) {
         if (shelf.isEmpty()) {
             System.out.println("Your bookshelf is empty. Add a book first.");
             return;
@@ -77,10 +83,11 @@ public class Main {
         );
 
         shelf.updatePage(bookNum - 1, newPage);
+        storage.saveBooks(shelf.getBooks());
         System.out.println("Updated: " + selected);
     }
 
-    private static void handleRemoveBook(Scanner scanner, Bookshelf shelf) {
+    private static void handleRemoveBook(Scanner scanner, Bookshelf shelf, StorageManager storage) {
         if (shelf.isEmpty()) {
             System.out.println("Your bookshelf is empty. Nothing to remove.");
             return;
@@ -90,13 +97,13 @@ public class Main {
 
         Book removed = shelf.removeBook(bookNum - 1);
         if (removed != null) {
+            storage.saveBooks(shelf.getBooks());
             System.out.println("Removed: " + removed.getTitle());
         } else {
             System.out.println("Invalid book number.");
         }
     }
 
-    // Consume full line via nextLine() to avoid Scanner newline buffer bugs
     private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
