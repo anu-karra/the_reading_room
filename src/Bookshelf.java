@@ -1,6 +1,10 @@
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Manages the user's collection of Book objects and provides safe operations
+ * for adding, updating, searching, and removing entries.
+ */
 public class Bookshelf {
     private List<Book> books;
 
@@ -16,6 +20,10 @@ public class Bookshelf {
         return books;
     }
 
+    /**
+     * Replaces the current book list, falling back to an empty list if null
+     * (e.g., when loading an empty or newly created books.json file).
+     */
     public void setBooks(List<Book> books) {
         this.books = (books != null) ? books : new ArrayList<>();
     }
@@ -24,6 +32,11 @@ public class Bookshelf {
         return books.isEmpty();
     }
 
+    /**
+     * Updates the page progress of a book at a given 0-based index.
+     *
+     * @return true if the index was valid and updated; false otherwise
+     */
     public boolean updatePage(int index, int newPage) {
         if (index < 0 || index >= books.size()) {
             return false;
@@ -32,6 +45,11 @@ public class Bookshelf {
         return true;
     }
 
+    /**
+     * Removes and returns the book at the specified 0-based index.
+     *
+     * @return the removed Book, or null if the index was invalid
+     */
     public Book removeBook(int index) {
         if (index < 0 || index >= books.size()) {
             return null;
@@ -39,6 +57,9 @@ public class Bookshelf {
         return books.remove(index);
     }
 
+    /**
+     * Performs a case-insensitive substring search across both book titles and authors.
+     */
     public List<Book> searchBooks(String keyword) {
         List<Book> matches = new ArrayList<>();
         String query = keyword.toLowerCase();
@@ -51,6 +72,9 @@ public class Bookshelf {
         return matches;
     }
 
+    /**
+     * Prints all saved books to the console using 1-based numbering for user readability.
+     */
     public void displayBooks() {
         if (books.isEmpty()) {
             System.out.println("Your bookshelf is currently empty.");
