@@ -1,14 +1,142 @@
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
         Bookshelf shelf = new Bookshelf();
-        shelf.addBook(new Book("Dune", "Frank Herbert", 400, 12));        // 3% -> Just started
-        shelf.addBook(new Book("1984", "George Orwell", 300, 150));       // 50% -> About halfway
-        shelf.addBook(new Book("The Hobbit", "J.R.R. Tolkien", 310, 310)); // 100% -> Finished
+        Scanner scanner = new Scanner(System.in);
 
-        shelf.displayBooks();
+        System.out.println("=== Welcome to The Reading Room ===");
 
-        System.out.println("\nUpdating Dune to page 385...");
-        shelf.updatePage(0, 385); // 96% -> Almost finished
+        boolean running = true;
+        while (running) {
+            printMenu();
+            int choice = readInt(scanner, "Choose an option (1-5): ");
+
+            switch (choice) {
+                case 1:
+                    handleAddBook(scanner, shelf);
+                    break;
+                case 2:
+                    shelf.displayBooks();
+                    break;
+                case 3:
+                    handleUpdatePage(scanner, shelf);
+                    break;
+                case 4:
+                    handleRemoveBook(scanner, shelf);
+                    break;
+                case 5:
+                    running = false;
+                    System.out.println("Goodbye! Happy reading.");
+                    break;
+                default:
+                    System.out.println("Invalid option. Please enter a number between 1 and 5.");
+            }
+        }
+
+        scanner.close();
+    }
+
+    private static void printMenu() {
+        System.out.println("\nMain Menu:");
+        System.out.println("1. Add a book");
+        System.out.println("2. View bookshelf");
+        System.out.println("3. Update current page");
+        System.out.println("4. Remove a book");
+        System.out.println("5. Exit");
+    }
+
+    private static void handleAddBook(Scanner scanner, Bookshelf shelf) {
+        String title = readNonEmptyString(scanner, "Enter book title: ");
+        String author = readNonEmptyString(scanner, "Enter author: ");
+        int totalPages = readPositiveInt(scanner, "Enter total pages: ");
+        int currentPage = readPageInRange(scanner, "Enter current page (0 to " + totalPages + "): ", totalPages);
+
+        Book book = new Book(title, author, totalPages, currentPage);
+        shelf.addBook(book);
+        System.out.println("Added: " + book);
+    }
+
+    private static void handleUpdatePage(Scanner scanner, Bookshelf shelf) {
+        if (shelf.isEmpty()) {
+            System.out.println("Your bookshelf is empty. Add a book first.");
+            return;
+        }
         shelf.displayBooks();
+        int bookNum = readInt(scanner, "Enter the book number to update: ");
+        if (bookNum < 1 || bookNum > shelf.getBooks().size()) {
+            System.out.println("Invalid book number.");
+            return;
+        }
+
+        Book selected = shelf.getBooks().get(bookNum - 1);
+        int newPage = readPageInRange(
+            scanner,
+            "Enter new page number (0 to " + selected.getTotalPages() + "): ",
+            selected.getTotalPages()
+        );
+
+        shelf.updatePage(bookNum - 1, newPage);
+        System.out.println("Updated: " + selected);
+    }
+
+    private static void handleRemoveBook(Scanner scanner, Bookshelf shelf) {
+        if (shelf.isEmpty()) {
+            System.out.println("Your bookshelf is empty. Nothing to remove.");
+            return;
+        }
+        shelf.displayBooks();
+        int bookNum = readInt(scanner, "Enter the book number to remove: ");
+
+        Book removed = shelf.removeBook(bookNum - 1);
+        if (removed != null) {
+            System.out.println("Removed: " + removed.getTitle());
+        } else {
+            System.out.println("Invalid book number.");
+        }
+    }
+
+    // Consume full line via nextLine() to avoid Scanner newline buffer bugs
+    private static int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+    }
+
+    private static int readPositiveInt(Scanner scanner, String prompt) {
+        while (true) {
+            int value = readInt(scanner, prompt);
+            if (value > 0) {
+                return value;
+            }
+            System.out.println("Total pages must be at least 1.");
+        }
+    }
+
+    private static int readPageInRange(Scanner scanner, String prompt, int maxPages) {
+        while (true) {
+            int page = readInt(scanner, prompt);
+            if (page >= 0 && page <= maxPages) {
+                return page;
+            }
+            System.out.println("Please enter a page number between 0 and " + maxPages + ".");
+        }
+    }
+
+    private static String readNonEmptyString(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            if (!input.isEmpty()) {
+                return input;
+            }
+            System.out.println("Input cannot be empty. Please try again.");
+        }
     }
 }
